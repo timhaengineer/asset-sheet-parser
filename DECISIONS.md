@@ -36,3 +36,11 @@ Short notes on the main trade-offs. Each one: what I chose, why, what I consider
 - **Chose:** rows below the header are either data or skipped with a reason: `blank`, `total` (a "Total" label and only numbers), `repeated-header` (printed page breaks), `note` (one filled cell, e.g. a section label like "Sydney office").
 - **Why:** a wrong skip must be visible, so the user can see every skipped row and why.
 - **Not handled yet:** two tables side by side or stacked in one sheet; a section label like "Sydney office" is skipped, not used as the location of the rows under it.
+
+## 8. Map columns in three layers: name, near-miss, content
+- **Chose:** (1) the header matches a known name for a field: "S/N", "Serial #", "RAM (GB)" (0.95, or 0.85 when it only contains one, like "Laptop Serial Number"); (2) the header is a near-miss of a known name, by edit distance, like "Serail No" (0.75); (3) the header says nothing, so look at the values: "16GB" → RAM, "i7-1185G7" → CPU, "IT-0001" → asset tag (0.64–0.8, by how many values agree).
+- **Why:** each layer is cheaper and more reliable than the next, and each tells the user why it chose what it chose. Content is never trusted as much as a header.
+- **Combined columns:** a header naming several fields ("CPU / RAM / Disk", "Make/Model") or free text ("Item Description") becomes a `description` column, parsed in the next step.
+- **Conflicts:** one column per field. If two columns look like serials, the more confident one wins and the other says why it lost. User choices always win.
+- **RAM vs storage:** both are often written "512GB". A column whose typical value is ≤ 128 GB is RAM; bigger, or with SSD/HDD/TB, is storage.
+- **Considered:** an LLM for every file. Kept for headers rules can't place; it would only receive headers and a few sample rows.
