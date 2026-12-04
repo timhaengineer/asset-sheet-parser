@@ -44,3 +44,21 @@ Short notes on the main trade-offs. Each one: what I chose, why, what I consider
 - **Conflicts:** one column per field. If two columns look like serials, the more confident one wins and the other says why it lost. User choices always win.
 - **RAM vs storage:** both are often written "512GB". A column whose typical value is ≤ 128 GB is RAM; bigger, or with SSD/HDD/TB, is storage.
 - **Considered:** an LLM for every file. Kept for headers rules can't place; it would only receive headers and a few sample rows.
+
+## 9. Normalizers return ok, empty or failed
+- **Chose:** each normalizer returns `ok` (value + confidence + optional note on what was assumed), `empty` ("", "N/A", "-", "TBC": no warning), or `failed` (text we couldn't read: the raw text is kept and the row is flagged).
+- **Why:** "the cell is blank" and "the cell says something we don't understand" need different treatment. Mixing them either hides problems or floods the user with warnings.
+
+## 10. Units
+- **RAM is binary, storage is decimal.** `32768 MB` = 32 GB, as the OS reports it. `1 TB` = 1000 GB, as printed on drives and spec sheets. ITAD pricing and resale listings use the label size.
+- **RAID totals are raw capacity.** `4 x 1.92TB SSD (RAID 5)` is 7,680 GB raw. Usable space depends on the RAID level and is not what gets wiped or resold, so we note it instead of computing it.
+- **SAS means HDD** (enterprise spinning disks); NVMe and M.2 mean SSD; otherwise `unknown`, never guessed.
+- **Bare numbers** get a unit by size, with lower confidence and a note: RAM `16` → GB, `8192` → MB; storage `2` → TB, `512` → GB; screen `14` → inches.
+
+## 11. Dates: day-first by default, flagged when ambiguous
+- **Chose:** `12/03/2021` is read as 12 March (Australian) with confidence 0.6 and an `ambiguous` flag. If any date in the same column proves the order (`25/03/2021`), the whole column uses it and the flag goes away.
+- **Why:** guessing silently is the failure the brief warns about. Asking about every date is noise. Column-level evidence resolves most files; the rest get one clear warning.
+- **In the csv sample**, `12/03/2021` and `05/11/2021` are genuinely ambiguous (no day over 12), so they stay flagged.
+
+## 12. CPU names are tidied, never completed
+- `i5-1245U` → `Intel Core i5-1245U` because the family is certain. `Core i5 11th gen` stays as written with lower confidence: we don't look up or invent a model number.

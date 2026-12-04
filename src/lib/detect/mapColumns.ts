@@ -201,7 +201,7 @@ const DETECTORS: readonly Detector[] = [
   { target: "storage", label: "storage sizes", test: (v) => (medianGb(v) > 128 || v.some(hasDriveWord) ? share(v, (x) => STORAGE_RE.test(x)) : 0) },
   { target: "cpu", label: "CPU names", test: (v) => share(v, (x) => CPU_RE.test(x) && x.length <= 40) },
   { target: "assetType", label: "device types", test: (v) => share(v, (x) => x.length <= 25 && words(x).some((w) => w in TYPE_WORDS)) },
-  { target: "manufacturer", label: "brand names", test: (v) => share(v, (x) => (BRANDS as readonly string[]).includes(x.toLowerCase())) },
+  { target: "manufacturer", label: "brand names", test: (v) => share(v, (x) => BRANDS.includes(x.toLowerCase())) },
   { target: "assetTag", label: "asset tags with a shared prefix", test: assetTagShare },
   { target: "serialNumber", label: "serial numbers", test: (v) => (unique(v) >= 0.9 ? share(v, (x) => SERIAL_RE.test(x)) : 0) },
   { target: "description", label: "device descriptions", test: (v) => share(v, looksLikeDescription) },

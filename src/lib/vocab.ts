@@ -5,12 +5,20 @@ import type { AssetType } from "./schema";
  * classification agree, and so adding a brand is a one-line change.
  */
 
-/** Lower-case manufacturer names as they appear in registers. */
-export const BRANDS = [
-  "dell", "hp", "hpe", "hewlett packard", "lenovo", "apple", "microsoft", "asus", "acer", "samsung",
-  "toshiba", "dynabook", "fujitsu", "panasonic", "intel", "supermicro", "synology", "qnap", "cisco",
-  "logitech", "msi", "gigabyte", "lg", "benq", "viewsonic", "huawei", "xiaomi", "google", "razer",
-] as const;
+/** How a brand is written in registers (lower case) → its canonical name. */
+export const BRAND_NAMES: Readonly<Record<string, string>> = {
+  dell: "Dell", "dell inc": "Dell", "dell technologies": "Dell",
+  hp: "HP", "hp inc": "HP", "hewlett packard": "HP",
+  hpe: "HPE", "hewlett packard enterprise": "HPE",
+  lenovo: "Lenovo", apple: "Apple", "apple inc": "Apple",
+  microsoft: "Microsoft", "microsoft corporation": "Microsoft",
+  asus: "ASUS", asustek: "ASUS", acer: "Acer", samsung: "Samsung",
+  toshiba: "Toshiba", dynabook: "Dynabook", fujitsu: "Fujitsu", panasonic: "Panasonic",
+  intel: "Intel", supermicro: "Supermicro", synology: "Synology", qnap: "QNAP", cisco: "Cisco",
+  logitech: "Logitech", msi: "MSI", gigabyte: "Gigabyte", lg: "LG", benq: "BenQ",
+  viewsonic: "ViewSonic", huawei: "Huawei", xiaomi: "Xiaomi", google: "Google", razer: "Razer",
+};
+export const BRANDS: readonly string[] = Object.keys(BRAND_NAMES);
 
 /** Words that name a kind of device, e.g. in a "Device Type" column or inside a description. */
 export const TYPE_WORDS: Readonly<Record<string, AssetType>> = {
@@ -23,9 +31,12 @@ export const TYPE_WORDS: Readonly<Record<string, AssetType>> = {
   sff: "desktop",
   "all in one": "desktop",
   aio: "desktop",
+  "mini pc": "desktop",
+  "thin client": "desktop",
   workstation: "workstation",
   server: "server",
   tablet: "tablet",
+  "2 in 1": "tablet",
   nas: "nas",
   monitor: "monitor",
   display: "monitor",
