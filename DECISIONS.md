@@ -62,3 +62,10 @@ Short notes on the main trade-offs. Each one: what I chose, why, what I consider
 
 ## 12. CPU names are tidied, never completed
 - `i5-1245U` → `Intel Core i5-1245U` because the family is certain. `Core i5 11th gen` stays as written with lower confidence: we don't look up or invent a model number.
+
+## 13. Descriptions: peel off the recognisable parts, then what follows the brand is the model
+- **Chose:** in order: CPU (most distinctive pattern), sizes (drives vs RAM), screen, device-type words, brand. Each piece is masked once used; the text right after the brand, up to the next separator, is the model.
+- **Why:** the samples mix `/`, `|`, `-`, commas, brackets and no separators at all. Looking for patterns works on all of them, where splitting on one separator works on none. Masking stops one piece being read twice (the `16` in `MacBook Pro 16in`).
+- **RAM vs storage in text:** a size labelled RAM is RAM. TB, a drive word (SSD/HDD/NVMe/SAS) or a count (`6x 3.84TB`) marks a drive; any other size beside a drive is RAM. Two plain sizes (`8GB 256GB`): smaller is RAM, larger is storage, with a note and lower confidence. **One plain size alone (`16GB`) is left out with a note**: it is a coin toss, and a wrong RAM figure is worse than a blank one.
+- **Confidence:** text-derived values are capped below a dedicated column (0.6–0.9), and every value keeps the exact text it came from.
+- **Not done here:** inferring the brand from the model ("ThinkPad" → Lenovo) and the device type from the model ("Latitude" → laptop). That is classification, next step.
