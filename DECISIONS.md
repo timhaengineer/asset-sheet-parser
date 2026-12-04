@@ -25,3 +25,14 @@ Short notes on the main trade-offs. Each one: what I chose, why, what I consider
 ## 5. Every value carries source and confidence
 - **Chose:** each extracted field is `{ value, confidence, source }`, where source is a column, a piece of text, an inference, or a user edit.
 - **Why:** the app will sometimes guess wrong on unseen files. Showing where a value came from, and how sure we are, lets the user check the right cells instead of all of them.
+
+## 6. Find the header row by scoring, not by position
+- **Chose:** score each of the first 30 rows: known column words ("Serial", "S/N", "Model", "RAM"...) count most, short labels without digits help, and a header must have data under it. Highest score wins. Confidence drops when few cells look like column names, and the user can pick a different header row.
+- **Why:** headers move. The samples have them on rows 1, 3 and 4, under titles and blank lines. Assuming row 1 would read "Acme Logistics Pty Ltd" as a column name.
+- **Considered:** asking an LLM to find the header. Rules handle the common cases for free, offline, and are testable; the LLM is kept for the fallback.
+- **Would change if:** we see many files with no header row at all.
+
+## 7. Skipped rows are listed, not deleted
+- **Chose:** rows below the header are either data or skipped with a reason: `blank`, `total` (a "Total" label and only numbers), `repeated-header` (printed page breaks), `note` (one filled cell, e.g. a section label like "Sydney office").
+- **Why:** a wrong skip must be visible, so the user can see every skipped row and why.
+- **Not handled yet:** two tables side by side or stacked in one sheet; a section label like "Sydney office" is skipped, not used as the location of the rows under it.

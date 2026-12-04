@@ -15,6 +15,8 @@ The challenge allows AI tools as long as their use is explained. This is an hone
 |---|---|---|
 | Scaffold | Ran `create-next-app`, added strict TS options, Vitest, fixtures, `CLAUDE.md` | Chose the stack and the architecture, wrote the rules |
 | Schema + file reader | Drafted the Zod schema, the reader and its tests | Decided every value carries source + confidence; listed the edge cases to test (BOM, Windows-1252, UTF-16, `;` delimiter, numeric serials, hidden sheets) |
+| Header + table detection | Drafted the scoring and the row classifier, and tests for unseen layouts | Chose scoring over "row 1 is the header"; decided skipped rows must be listed with a reason; asked for the user override |
 
 ## Where it got it wrong
 - **Excel dates came out US-style.** The first version of the reader read date cells as display text, so 12 March 2021 became `3/12/21`, which an Australian user reads as 3 December. The test I asked for (a real Excel date cell, expecting ISO `2021-03-12`) failed. Cause: SheetJS only exposes a cell's number format when `cellNF: true` is set, so the code couldn't tell a date from a number. Fixed, and the comment in `readWorkbook.ts` explains why the option is there.
+- **Total-row rule was too strict.** The first rule said a total row fills fewer than half the columns. My test with a 3-column table (`Grand Total | | 2`) failed, so it would have imported the total as an asset. Changed the rule to: a cell says "Total" and every other filled cell is a number.
